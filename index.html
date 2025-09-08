@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Soham Automation – Aptitude Test</title>
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; background: #f8f9fa; }
+    h1, h2 { text-align: center; color: #004080; }
+    .timer { font-size: 18px; font-weight: bold; color: red; text-align: right; margin-bottom: 20px; display:none; }
+    .question { margin-bottom: 20px; background: #fff; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    button { padding: 10px 20px; font-size: 16px; border: none; border-radius: 8px; cursor: pointer; background: #004080; color: white; }
+    button:hover { background: #0066cc; }
+    .result { background: #e6ffe6; padding: 20px; margin-top: 20px; border-radius: 10px; }
+    #quizForm { display:none; }
+  </style>
+</head>
+<body>
+<div style="text-align:center; margin-bottom:20px;">
+    <img src="logo.png" alt="Soham Automation Logo" style="height:150px;">
+  </div>
+
+  <h1>Soham Automation – Aptitude Test</h1>
+  <h2>Sales Executive Role</h2>
+
+  <div style="text-align:center; margin-bottom:20px;">
+    <button id="startBtn">Start Test</button>
+  </div>
+
+  <div class="timer">Time Left: <span id="time">07:00</span></div>
+
+  <form id="quizForm">
+    <div class="question">
+      <label>1. What is your Full Name?</label><br>
+      <input type="text" name="Full_Name" required>
+    </div>
+    	
+    <div class="question">
+      <label>2. Why did you choose Electrical Engineering as your field of study?</label><br>
+      <input type="text" name="Q1" required>
+    </div>
+    
+    <div class="question">
+      <label>3. How do you think your engineering background can help you in sales??</label><br>
+      <input type="text" name="Q2" required>
+    </div>
+
+    <div class="question">
+      <label>4. What are your career goals in the next 3–5 years???</label><br>
+      <input type="text" name="Q3" required>
+    </div>
+    
+
+    <div class="question">
+      <label>5. What is Ohm’s Law?</label><br>
+      <input type="text" name="Q4" required>
+    </div>
+   
+    <div class="question">
+      <label>6.  What is the difference between AC and DC current??</label><br>
+      <input type="text" name="Q5" required>
+    </div>
+
+
+    <div class="question">
+      <label>7. Which one is NOT a renewable source of energy?</label><br>
+      <input type="radio" name="Q6" value="Solar" required> Solar<br>
+      <input type="radio" name="Q6" value="Wind"> Wind<br>
+      <input type="radio" name="Q6" value="Coal"> Coal<br>
+      <input type="radio" name="Q6" value="Hydro"> Hydro<br>
+    </div>
+
+    <div class="question">
+      <label>8. If a customer asks for a product you don’t know, what will you do?</label><br>
+      <input type="radio" name="Q7" value="Ignore" required> Ignore the query<br>
+      <input type="radio" name="Q7" value="Give wrong info"> Give wrong info<br>
+      <input type="radio" name="Q7" value="Promise & Forget"> Promise but don’t follow up<br>
+      <input type="radio" name="Q7" value="Check and revert"> Politely say you’ll check and revert<br>
+    </div>
+
+    <div class="question">
+      <label>9. 2 + 2 × 2 - 2  = ?</label><br>
+      <input type="radio" name="Q8" value="6" required> 6<br>
+      <input type="radio" name="Q8" value="8"> 8<br>
+      <input type="radio" name="Q8" value="4"> 4<br>
+    </div>
+
+    <div class="question">
+      <label>10. If two customers want delivery on the same day but stock is limited, what will you do?</label><br>
+      <input type="radio" name="Q9" value="Sell to first" required> Sell to the first only<br>
+      <input type="radio" name="Q9" value="Split fairly"> Split fairly & inform both<br>
+      <input type="radio" name="Q9" value="Ignore both"> Ignore both<br>
+      <input type="radio" name="Q9" value="Say unavailable"> Say stock not available<br>
+    </div>
+
+    <button type="submit">Submit Test</button>
+  </form>
+
+  <div id="result" class="result" style="display:none;"></div>
+
+  <script>
+    // Initialize EmailJS
+    (function(){
+      emailjs.init("tTG4e7NlpV6EkC-im"); // Replace with your EmailJS Public Key
+    })();
+
+    let totalSeconds = 07 * 60;
+    let timerInterval;
+    const startBtn = document.getElementById("startBtn");
+    const quizForm = document.getElementById("quizForm");
+    const timerEl = document.querySelector(".timer");
+    const timeEl = document.getElementById("time");
+
+    startBtn.addEventListener("click", () => {
+      startBtn.style.display = "none";
+      quizForm.style.display = "block";
+      timerEl.style.display = "block";
+      timerInterval = setInterval(updateTimer, 1000);
+    });
+
+    function updateTimer() {
+      let minutes = Math.floor(totalSeconds / 60);
+      let seconds = totalSeconds % 60;
+      timeEl.textContent = `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+      if (totalSeconds <= 0) {
+        clearInterval(timerInterval);
+        quizForm.submit();
+      }
+      totalSeconds--;
+    }
+
+    quizForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      clearInterval(timerInterval);
+
+      const formData = new FormData(this);
+      const answers = {};
+      formData.forEach((value, key) => answers[key] = value);
+
+      emailjs.send("service_ao76p24", "template_oddiw6i", answers)
+        .then(() => {
+          document.getElementById("result").innerHTML = "<h3>✅ Test Submitted!</h3><p>Your answers have been sent to HR.</p>";
+          document.getElementById("result").style.display = "block";
+          this.style.display = "none";
+        })
+        .catch((err) => {
+          document.getElementById("result").innerHTML = "<h3>❌ Submission Failed</h3><p>Please inform HR manually.</p>";
+          document.getElementById("result").style.display = "block";
+        });
+    });
+  </script>
+</body>
+</html>
